@@ -3,10 +3,11 @@ package server
 import (
 	"MemBase/resp"
 	"fmt"
+	"io"
 	"net"
 )
 
-func StartListener() <-chan resp.Value {
+func startListener() <-chan Message {
 	port := ":6379"
 	fmt.Printf("Starting server on port %s\n", port)
 
@@ -16,31 +17,44 @@ func StartListener() <-chan resp.Value {
 		fmt.Println(err)
 		return nil
 	}
-	defer l.Close()
 
-	conn, err := l.Accept()
-	if err != nil {
-		fmt.Println(err)
-		return nil
-	}
-	defer conn.Close()
-
-	ch := make(chan resp.Value)
+	ch := make(chan Message)
 
 	go func() {
 		for {
-			respConn := resp.NewResp(conn)
-			value, err := respConn.Read()
+			conn, err := l.Accept()
 			if err != nil {
 				fmt.Println(err)
-				return
+				continue
 			}
 
-			fmt.Println(value)
+			go handleConnection(conn, ch)
 
-			ch <- value
 		}
 	}()
 
 	return ch
+}
+
+func handleConnection(conn net.Conn, ch chan Message) {
+	defer conn.Close()
+
+	respConn := resp.NewResp(conn)
+
+	for {
+		v, err := respConn.Read()
+		if err != nil {
+			if err == io.EOF {
+				fmt.Println("Client disconnected")
+			} else {
+				fmt.Println("Error reading from client:", err)
+			}
+			return
+		}
+		fmt.Println("Received from client:", v)
+		ch <- Message{
+			Conn:  conn,
+			Value: v,
+		}
+	}
 }

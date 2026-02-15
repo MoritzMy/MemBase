@@ -24,16 +24,16 @@ func (v Value) marshalString() []byte {
 }
 
 func (v Value) marshalInteger() []byte {
-	return []byte(string(INTEGER) + strconv.Itoa(v.num) + "\r\n")
+	return []byte(string(INTEGER) + strconv.Itoa(v.Num) + "\r\n")
 }
 
 func (v Value) marshalBulk() []byte {
-	return []byte(string(BULK) + strconv.Itoa(len(v.bulk)) + "\r\n" + v.bulk + "\r\n")
+	return []byte(string(BULK) + strconv.Itoa(len(v.Bulk)) + "\r\n" + v.Bulk + "\r\n")
 }
 
 func (v Value) marshalArray() []byte {
-	result := string(ARRAY) + strconv.Itoa(len(v.arr)) + "\r\n"
-	for _, elem := range v.arr {
+	result := string(ARRAY) + strconv.Itoa(len(v.Array)) + "\r\n"
+	for _, elem := range v.Array {
 		result += string(elem.Marshal())
 	}
 	return []byte(result)

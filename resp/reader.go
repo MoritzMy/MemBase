@@ -69,7 +69,7 @@ func (r *Resp) readArray() (Value, error) {
 		value[i] = val
 	}
 
-	return Value{Typ: "array", arr: value}, nil
+	return Value{Typ: "array", Array: value}, nil
 }
 
 func (r *Resp) readBulk() (Value, error) {
@@ -92,7 +92,7 @@ func (r *Resp) readBulk() (Value, error) {
 		return Value{}, err
 	}
 
-	return Value{Typ: "bulk", bulk: string(bulk)}, nil
+	return Value{Typ: "bulk", Bulk: string(bulk)}, nil
 }
 
 func (r *Resp) Read() (Value, error) {
